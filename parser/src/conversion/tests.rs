@@ -40,6 +40,24 @@ fn generic_admonition() {
     }
 }
 
+#[test]
+fn block_quote_attribution() {
+    let doc = parse("Para.\n\n   Quoted.\n\n   -- *Name*\n      continued\n").unwrap();
+    let c::BodyElement::BlockQuote(node) = ssubel_to_body_element(&doc.children()[1]) else {
+        panic!("expected a block quote");
+    };
+    let expected: Vec<c::SubBlockQuote> = vec![
+        e::Paragraph::with_children(vec!["Quoted.".into()]).into(),
+        e::Attribution::with_children(vec![
+            e::Emphasis::with_children(vec!["Name".into()]).into(),
+            " ".into(),
+            "continued".into(),
+        ])
+        .into(),
+    ];
+    assert_eq!(node.children(), &expected);
+}
+
 fn body_element_to_image(bodyel: &c::BodyElement) -> &e::Image {
     match bodyel {
         c::BodyElement::Image(i) => i,
